@@ -1,39 +1,99 @@
-
 {
+  "plugins": [
+    "./spec-refs.mjs"
+  ],
   "specs": [
     {
-      "title": "Spec-Up Example",
-      "spec_directory": "./single-file-test",
-      "output_path": "./",
-      "logo": "logo.svg",
-      "logo_link": "https://github.com/decentralized-identity/spec-up",
-      "source": {
-        "host": "github",
-        "account": "decentralized-identity",
-        "repo": "spec-up"
-      },
-      "assets": [
-        { "path": "/custom-assets/custom.css" },
-        { "path": "/custom-assets/custom-head.js", "inject": "head" },
-        { "path": "/custom-assets/custom-body.js", "inject": "body" }
-      ]
-    },
-    {
-      "title": "Spec-Up Multi-File Example",
-      "spec_directory": "./multi-file-test",
+      "title": "VH Log -- Verifiable History Log (Editors Draft)",
+      "spec_directory": "./spec",
       "markdown_paths": [
         "header.md",
         "abstract.md",
-        "getting-started.md",
-        "features.md"
+        "overview.md",
+        "specification.md",
+        "security_and_privacy.md",
+        "definitions.md",
+        "references.md",
+        "version.md"
       ],
-      "logo": "../logo.svg",
-      "logo_link": "https://github.com/decentralized-identity/spec-up",
       "source": {
         "host": "github",
         "account": "decentralized-identity",
-        "repo": "spec-up"
-      }
+        "repo": "vhlog"
+      },
+      "output_path": "./next",
+      "spec_refs": [
+        {
+          "multiformats": {
+            "href": "https://datatracker.ietf.org/doc/draft-multiformats-multibase/08/",
+            "title": "Multiformats",
+            "rawDate": "2024-02-21",
+            "authors": [
+              "Juan Benet",
+              "Manu Sporny"
+            ],
+            "status": "Internet Draft"
+          }
+        },
+        {
+          "di-eddsa-v1.0": {
+            "href": "https://www.w3.org/TR/vc-di-eddsa",
+            "title": "Data Integrity EdDSA Cryptosuites v1.0",
+            "rawDate": "2024-12-08",
+            "authors": [
+              "Dave Longley",
+              "Manu Sporny"
+            ],
+            "status": "W3C Technical Recommendation"
+          }
+        },
+        {
+          "di-quantum-resistant": {
+            "href": "https://w3c.github.io/vc-di-quantum-resistant/",
+            "title": "Quantum-Resistant Cryptosuites v1.0",
+            "rawDate": "2026-12-07",
+            "authors": [
+              "Greg Bernstein",
+              "Manu Sporny"
+            ],
+            "status": "W3C Editor's Draft"
+          }
+        },
+        {
+          "fips-204": {
+            "href": "https://doi.org/10.6028/NIST.FIPS.204",
+            "title": "Module-Lattice-Based Digital Signature Standard (FIPS 204)",
+            "rawDate": "2024-08-13",
+            "authors": [
+              "National Institute of Standards and Technology"
+            ],
+            "status": "Federal Information Processing Standard"
+          }
+        },
+        {
+          "draft-msporny-base58-03": {
+            "href": "https://datatracker.ietf.org/doc/html/draft-msporny-base58-03",
+            "title": "The Base58 Encoding Scheme",
+            "rawDate": "2021-03-31",
+            "authors": [
+              "S. Nakamoto",
+              "Manu Sporny"
+            ],
+            "status": "Internet Draft"
+          }
+        },
+        {
+          "ISO8601": {
+            "href": "https://www.iso.org/iso-8601-date-and-time-format.html",
+            "title": "ISO 8601 Date and time format",
+            "rawDate": "2019-02-01",
+            "authors": [
+              "International Organization for Standardization"
+            ],
+            "status": "International Standard"
+          }
+        }
+      ]
     }
   ]
 }

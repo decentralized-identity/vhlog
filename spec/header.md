@@ -11,6 +11,17 @@ Verifiable History Log (VH Log)<br>v0.1 / Editors Draft
 **Editors:**
 ~ [Stephen Curran](https://github.com/swcurran)
 
+**Builds on the work of the did:webvh editors and contributors:**
+~ [Stephen Curran](https://github.com/swcurran)
+~ [John Jordan, BC Gov](https://github.com/jljordan42)
+~ [Andrew Whitehead](https://github.com/andrewwhitehead)
+~ [Brian Richter](https://github.com/brianorwhatever)
+~ [Michel Sahli](https://github.com/bj-ms)
+~ [Martina Kolpondinos](https://github.com/martipos)
+~ [Dmitri Zagdulin](https://github.com/dmitrizagidulin)
+~ [Robert M. Learney](https://github.com/rmlearney-digicatapult)
+~ [Glenn Gore](https://github.com/stormer78)
+
 **Participate:**
 ~ [GitHub repo](https://github.com/decentralized-identity/vhlog)
 ~ [File a bug](https://github.com/decentralized-identity/vhlog/issues)

@@ -20,6 +20,6 @@
   },
   "homepage": "https://identity.foundation/vhlog/",
   "dependencies": {
-    "spec-up": "^0.11.6"
+    "spec-up": "^0.12.2"
   }
 }

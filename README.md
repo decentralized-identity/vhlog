@@ -88,6 +88,20 @@ npm run examples -- --check  # only verify the examples in the spec
 
 The seeds are public, so never use the example keys for anything else.
 
+### Example Extensions
+
+`examples/` holds example extensions of VH Log, each in its own folder with its source in
+`spec/` and its rendered page (`index.html`, `assets/`, not committed) alongside:
+
+| Folder | What it is |
+| ------ | ---------- |
+| `examples/didvh/` | The `did:vh` DID method, defined as an extension of VH Log. |
+| `examples/whois-vh/` | A verifiable history of the `/whois` presentation of a DID. |
+| `examples/doc-vh/` | The published versions of a specification or other document. |
+
+Each is an entry in `specs.json`, so `npm run render` renders all of them. They link to VH Log
+with relative URLs (`../../next/#anchor`), so check those links when renaming a VH Log heading.
+
 ### External References
 
 References not in Spec-Up's bundled reference data are added to the `spec_refs` array in

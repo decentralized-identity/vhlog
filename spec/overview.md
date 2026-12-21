@@ -57,7 +57,8 @@ records an event rather than the current form of an object, an [[ref: extension]
 combines them (see [Combined Results](#combined-results)). The division is defined in [VH Log Extensions](#vh-log-extensions).
 
 The `did:vh` and `did:webvh` DID methods show how the division works. They are not yet defined as
-[[ref: extensions]] of VH Log, but could be as follows:
+[[ref: extensions]] of VH Log, but could be as follows. The [didvh example
+extension](../examples/didvh/) defines `did:vh` this way in full.
 
 | | `did:vh` | `did:webvh` |
 | --- | --- | --- |

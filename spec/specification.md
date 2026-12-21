@@ -99,6 +99,25 @@ The following table summarizes the division between VH Log and its
 | Read options, results and errors | Meaning | Representation |
 | Terms | Defines, such as [[ref: Log Controller]], [[ref: Log Verifier]] and "read" | Can use its own, such as "DID Controller", "DID resolver" and "resolve" |
 
+#### Example Extensions
+
+*This section is non-normative.*
+
+The following example [[ref: extensions]] are published with this specification. They are
+examples, not normative specifications, and show different ways of defining what an
+[[ref: extension]] defines:
+
+| | [didvh](../examples/didvh/) | [whois-vh](../examples/whois-vh/) | [doc-vh](../examples/doc-vh/) |
+| --- | --- | --- | --- |
+| [[ref: State]] object | DID Document | Verifiable Presentation about a DID | Record of one version of a document |
+| Log identifier | `did:vh:<SCID>` | `whois-vh:<SCID>` | `doc-vh:<SCID>` |
+| Obtaining the log | Given by the client, directly or by reference | Named by a service in a DID Document | Named in the document, or given by the client |
+| Specification version parameter | `method` | `specVersion` | `specVersion` |
+| What a read returns | The DID Document of the selected version | The presentation of the selected version | A combined result: the register of all versions |
+| Deactivated log | Nothing returned | Nothing returned | The register is returned |
+| Read interface | DID Resolution | A read of a DID, and the `/whois` DID URL path | A read of the log identifier |
+| Own terms | "DID Controller", "DID resolver", "resolve" | None | "publisher" |
+
 #### Combined Results
 
 By default, the result of reading a log is the [[ref: state]] object of one

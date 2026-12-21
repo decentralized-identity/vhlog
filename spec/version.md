@@ -39,3 +39,4 @@ The following lists the substantive changes in each version of the specification
     - Requires `versionTime` values in whole seconds, makes a deactivating entry the last entry of the log, requires
       [[ref: Log Controllers]] to publish only logs that extend the log they previously published, and requires
       [[ref: witnesses]] to approve at most one entry with the same predecessor.
+  - Adds three [example extensions](#example-extensions): `did:vh`, whois-vh and doc-vh.

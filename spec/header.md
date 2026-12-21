@@ -5,6 +5,11 @@ Verifiable History Log (VH Log)<br>v0.1 / Editors Draft
 
 **Specification Version:** v0.1 (see [Changelog](#vh-log-version-changelog))
 
+**Example Extensions:**
+~ [didvh](../examples/didvh/) — the `did:vh` DID method, defined as an extension of VH Log.
+~ [whois-vh](../examples/whois-vh/) — a verifiable history of the `/whois` presentation of a DID.
+~ [doc-vh](../examples/doc-vh/) — the published versions of a specification or other document.
+
 **Source of Latest Draft:**
   [https://github.com/decentralized-identity/vhlog](https://github.com/decentralized-identity/vhlog)
 

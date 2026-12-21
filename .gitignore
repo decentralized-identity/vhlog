@@ -1,5 +1,7 @@
 # Rendered spec output (built and published to gh-pages by the render-specs workflow)
 next/
+examples/*/index.html
+examples/*/assets/
 
 # Dependencies
 node_modules/

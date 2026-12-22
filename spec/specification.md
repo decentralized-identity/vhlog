@@ -275,11 +275,11 @@ another because of its size:
   sizes that a [[ref: Log Verifier]] has to accept.
 
 ::: note
-**Keeping a log small.** An entry with an [[ref: ML-DSA]] proof is typically 4 to
-7 KB without `state`, so a log has room for some thousands of entries. A
+**Keeping a log small.** An entry with an [[ref: ML-DSA]] proof is typically 5 to
+8 KB without `state`, so a log has room for some thousands of entries. A
 [[ref: Log Controller]] can keep its log well within the limits by leaving out
-`state` when the [[ref: state]] object has not changed, by identifying a revealed
-key by its `verificationHash`, and, for a log with a `heartbeat`, by choosing a
+`state` when the [[ref: state]] object has not changed, and, for a log with a
+`heartbeat`, by choosing a
 period that suits how long the log is expected to be used. The
 [[ref: witness proofs file]] stays small if older proofs are removed, as
 described in [The Witness Proofs File](#the-witness-proofs-file).
@@ -346,20 +346,12 @@ the Log](#processing-the-log).
     `did:key:z6Mk...#z6Mk...`. The `#vm` fragment is used for ML-DSA keys, as
     in `did:key:ukC...#vm`.
 
-12. **`verificationHash` for a key not yet revealed.** Entry N has a proof with
-    a `verificationHash` that is in the active `nextKeyHashes`, but no proof on
-    an earlier entry has a `verificationMethod` for that key. The
-    [[ref: Log Verifier]] has no key with which to verify the proof.
+12. **`state` omitted from the first entry.** A later entry can omit `state`.
 
-13. **`verificationHash` in a witness proof.** `verificationHash` is used only
-    in proofs on [[ref: log entries]].
-
-14. **`state` omitted from the first entry.** A later entry can omit `state`.
-
-15. **Changed `heartbeat`.** An earlier entry sets `heartbeat` to `P30D`, and
+13. **Changed `heartbeat`.** An earlier entry sets `heartbeat` to `P30D`, and
         entry N sets it to `P90D`. Once set, `heartbeat` cannot be changed.
 
-16. **Blank line.** The log file has an empty line between two entries. The
+14. **Blank line.** The log file has an empty line between two entries. The
     empty line is not a JSON object, so the entry that should be on that line
     fails verification.
 
@@ -577,10 +569,7 @@ For each entry:
      Parameters](#general-rules-for-parameters).
 2. Every [[ref: Data Integrity]] proof in the entry **MUST** be valid, have a
    `proofPurpose` of `assertionMethod`, and be signed by an authorized key, as
-   defined in [Authorized Keys](#authorized-keys). Before verifying a proof that
-   has a `verificationHash` in place of a `verificationMethod`, restore its
-   `verificationMethod`, as defined in [Proof Verification
-   Methods](#proof-verification-methods). If no key is authorized for the entry,
+   defined in [Authorized Keys](#authorized-keys). If no key is authorized for the entry,
    as after an entry that set `nextKeyHashes` to `[]`, the entry fails
    verification.
 3. When processing the first [[ref: log entry]], verify the [[ref: SCID]] as
@@ -627,10 +616,8 @@ For each entry:
     3. The active `nextKeyHashes` after the entry.
     4. The [[ref: used keys]]: the keys that signed the proofs of every entry
        processed so far.
-    5. The [[ref: revealed keys]] and the hash of each, for use in restoring the
-       `verificationMethod` of a later proof that has a `verificationHash`.
-    6. Whether an entry processed so far had a post-quantum proof.
-    7. All other active [[ref: parameters]].
+    5. Whether an entry processed so far had a post-quantum proof.
+    6. All other active [[ref: parameters]].
 
 If the [[ref: parameters]] require any of the [[ref: log entries]] to be
 [[ref: witnessed]], the [[ref: Log Verifier]] **MUST** then verify the
@@ -1001,9 +988,7 @@ published:
    Keys](#authorized-keys), with the `proofPurpose` set to `assertionMethod`. If
    an earlier entry has a post-quantum proof, at least one of the proofs **MUST**
    be post-quantum.
-6. Add the proofs as the value of the `proof` property. A proof signed by a
-   [[ref: revealed key]] can identify the key by its hash, as defined in [Proof
-   Verification Methods](#proof-verification-methods).
+6. Add the proofs as the value of the `proof` property.
 7. Write the entry as a line of the log file, as defined in [Log File
    Format](#log-file-format).
 8. If [[ref: witnesses]] are active, collect the [[ref: threshold]] of proofs,
@@ -1571,9 +1556,7 @@ the following process:
    entry:
    1. An entry with no proof **MUST** fail verification.
    2. For each proof, take the [[ref: multikey]] from its `verificationMethod`, as
-      defined in [Proof Verification Methods](#proof-verification-methods). A
-      proof on the first entry **MUST** have a `verificationMethod`, and **MUST
-      NOT** have a `verificationHash`, as no key has been revealed before it. If
+      defined in [Proof Verification Methods](#proof-verification-methods). If
       two proofs have the same [[ref: multikey]], the entry fails verification.
    3. Sort and join the [[ref: multikeys]] as defined in step 1 of [Generate
       SCID](#generate-scid).
@@ -1668,7 +1651,7 @@ In each proof, at minimum:
 2. `cryptosuite` **MUST** be one permitted by the active [[ref: specVersion]]
    for the type of the signing key,
 3. `proofPurpose` **MUST** be `assertionMethod`, and
-4. the signing key, identified by a `verificationMethod` or a `verificationHash` as
+4. the signing key, identified by a `verificationMethod` as
    defined in [Proof Verification Methods](#proof-verification-methods), **MUST** be
    an authorized key for the entry.
 
@@ -1749,8 +1732,8 @@ specification. See [Post Quantum Attacks](#post-quantum-attacks) for why it is n
 [parameters](#parameter-definitions) for the active [[ref: specVersion]]. Its
 [[ref: multikey]] **MUST** use the encoding defined for its key type, as follows, so
 that each key has exactly one [[ref: multikey]] string. The same string is used in the
-signing key string of the [[ref: SCID]], in the input to a `nextKeyHashes`,
-`verificationHash` or witness `id` hash, and in a proof's `verificationMethod`.
+signing key string of the [[ref: SCID]], in the input to a `nextKeyHashes` or
+witness `id` hash, and in a proof's `verificationMethod`.
 
 - **Ed25519:** the `ed25519-pub` multicodec header (`0xed01`) and the 32-byte public
   key, encoded as [[ref: base58btc]] with the `z` [[ref: multibase]] prefix, as defined
@@ -1767,8 +1750,8 @@ signing key string of the [[ref: SCID]], in the input to a `nextKeyHashes`,
   and the 2,592-byte public key, encoded as base64url with no padding and the `u`
   [[ref: multibase]] prefix. Such a [[ref: multikey]] begins `uki`.
 
-**Identifying the signing key.** Each proof is created and signed with a
-`verificationMethod` that identifies the signing key. The `verificationMethod` **MUST**
+**Identifying the signing key.** Each proof **MUST** have a `verificationMethod`
+that identifies the signing key. The `verificationMethod` **MUST**
 be the identifier of the verification method of the key's [[ref: did:key]] DID, exactly
 as defined by the [[ref: did:key]] specification: the `did:key` DID whose
 method-specific identifier is the key's [[ref: multikey]], followed by `#` and the
@@ -1786,64 +1769,20 @@ verification. A [[ref: Log Verifier]] **MUST** obtain the public key by decoding
 the [[ref: multikey]] in the `did:key` DID, and **MUST NOT** obtain it from any
 other source. No other DID functionality is needed.
 
-**Identifying a key by its hash.** To avoid repeating a large public key in every proof
-it signs, a proof on a [[ref: log entry]], other than the first entry, **MAY** be stored
-in the log with a `verificationHash` in place of its `verificationMethod`. For example:
-
-```json
-"verificationHash": "QmcLjyRLSnBiZ4cRG5Uqn44tE4YMvN3mdNx8FtV2cn2ETo"
-```
-
-The signing key **MUST** be a [[ref: revealed key]]: a key identified by the
-`verificationMethod` of a proof on an earlier [[ref: log entry]]. To create such a proof,
-the [[ref: Log Controller]]:
-
-1. Creates and signs the proof with its `verificationMethod`, as above.
-2. Removes the `verificationMethod` property from the signed proof, and adds a
-   `verificationHash` property whose value is the hash of the signing key's
-   [[ref: multikey]], calculated as defined in [Next Key Hash Generation and
-   Verification](#next-key-hash-generation-and-verification).
-
-A [[ref: Log Verifier]] **MUST** keep the [[ref: revealed keys]], and the hash
-of each, while processing the log. Before verifying a proof that has a
-`verificationHash`, the [[ref: Log Verifier]] **MUST**:
-
-1. Find the [[ref: revealed key]] whose hash, calculated with the hash algorithm
-   identified by the `verificationHash` [[ref: multihash]], is the `verificationHash`.
-   That hash algorithm **MUST** be one permitted by the active [[ref: specVersion]].
-   If there is no such key, the entry fails verification.
-2. Remove the `verificationHash` property from the proof, and add a
-   `verificationMethod` property whose value is the identifier of the verification method
-   of that key's [[ref: did:key]] DID.
-
-The proof is then verified as any other proof. The signature is over the proof with its
-`verificationMethod`, so a signature verifies only if the `verificationMethod` is
-restored exactly.
-
-A proof that has both a `verificationMethod` and a `verificationHash`, or neither,
-**MUST** fail verification. A [[ref: witness]] proof **MUST NOT** have a
-`verificationHash`, because the [[ref: witness proofs file]] is pruned, and so a proof
-that revealed a witness's key might not be kept.
+The full public key of a signing key appears in the log only in the
+[[ref: Data Integrity]] proofs it signs. The [[ref: parameters]] identify keys by
+their hashes only: `nextKeyHashes` for the keys authorized to sign
+[[ref: log entries]], and the witness `id` values for [[ref: witnesses]].
 
 ::: note
-**Why `verificationHash`.** Post-quantum keys and signatures are large. An
-[[ref: ML-DSA]]-44 public key is about 1,750 characters as a [[ref: multikey]], an
-ML-DSA-65 public key about 2,600, and an ML-DSA-87 public key about 3,450. Unlike an
-Ed25519 key, such a key does not need to be replaced after each use to protect it from a
-quantum computer, so one key can sign many entries, and repeating it in each proof would
-add significant size to the log. With `verificationHash`, the key appears in the log
-once, in the first proof it signs, and each later proof refers to it by the same
-46-character hash that authorizes it in `nextKeyHashes`.
-
-ML-DSA signatures are also large: 2,420 bytes (ML-DSA-44), 3,309 bytes (ML-DSA-65) and
-4,627 bytes (ML-DSA-87). An ML-DSA proof therefore adds roughly 5, 7 or 10 KB,
-respectively, with a `verificationMethod`, and roughly 3.5, 5 or 6.5 KB with a
-`verificationHash`, compared with a few hundred bytes for an Ed25519 proof. A
-[[ref: Log Controller]] using ML-DSA keys, and especially several proofs or
-[[ref: witnesses]] per entry, should expect correspondingly larger files.
-
-The proofs on a [[ref: log entry]] are not part of the input to its [[ref: entry hash]]
-or the [[ref: SCID]], so the form in which a proof is stored does not affect either.
+**Proof sizes.** Post-quantum keys and signatures are large. An [[ref: ML-DSA]]-44
+public key is about 1,750 characters as a [[ref: multikey]], an ML-DSA-65 public key
+about 2,600, and an ML-DSA-87 public key about 3,450. ML-DSA signatures are 2,420
+bytes (ML-DSA-44), 3,309 bytes (ML-DSA-65) and 4,627 bytes (ML-DSA-87). An ML-DSA
+proof therefore adds roughly 5, 7 or 10 KB, respectively, compared with a few hundred
+bytes for an Ed25519 proof. A [[ref: Log Controller]] using ML-DSA keys, and especially
+several proofs or [[ref: witnesses]] per entry, should expect correspondingly larger
+files.
 :::
 
 #### Next Key Hash Generation and Verification
@@ -1860,8 +1799,10 @@ benefits:
   hidden until they are used. This matters most for keys that are not post-quantum (see
   [Post Quantum Attacks](#post-quantum-attacks)).
 - **Size.** A hash is 46 characters, where an [[ref: ML-DSA]] public key is 1,750 or more
-  as a [[ref: multikey]]. A [[ref: Log Controller]] can commit to a post-quantum key once
-  and use it for as many entries as it wants.
+  as a [[ref: multikey]]. Committing by hash keeps the full public key out of the
+  [[ref: parameters]]: it appears only in the [[ref: Data Integrity]] proofs that the key
+  signs. A [[ref: Log Controller]] can commit to a post-quantum key once and use it for as
+  many entries as it wants.
 
 Committing to the next keys by hash is known as [[ref: key pre-rotation]].
 

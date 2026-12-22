@@ -22,8 +22,7 @@ The following lists the substantive changes in each version of the specification
       stops further updates.
     - Permits more than one proof on an entry, and adds the post-quantum [[ref: ML-DSA]] cryptosuites, with a rule
       that once an entry has a post-quantum proof, every later entry has one.
-    - Defines one encoding and one `did:key` `verificationMethod` for each key type, and the `verificationHash` by
-      which a later proof identifies a key already revealed in the log.
+    - Defines one encoding and one `did:key` `verificationMethod` for each key type.
     - Identifies [[ref: witnesses]] by the hashes of their public keys.
     - Makes `state` optional after the first entry.
     - Adds the `heartbeat` [[ref: parameter]].

@@ -358,8 +358,8 @@ the Log](#processing-the-log).
 
 12. **`state` omitted from the first entry.** A later entry can omit `state`.
 
-13. **Changed `heartbeat`.** An earlier entry sets `heartbeat` to `P30D`, and
-        entry N sets it to `P90D`. Once set, `heartbeat` cannot be changed.
+13. **Longer `heartbeat`.** An earlier entry sets `heartbeat` to `P30D`, and
+        entry N sets it to `P90D`. Once set, `heartbeat` cannot be made longer.
 
 14. **Blank line.** The log file has an empty line between two entries. The
     empty line is not a JSON object, so the entry that should be on that line
@@ -560,13 +560,6 @@ the full log, provided the cached state was itself produced by full verification
 and the cache has not been modified since.
 :::
 
-If a `heartbeat` [[ref: parameter]] is active for the previous entry, then
-before processing each entry, the [[ref: Log Verifier]] **MUST** check the
-entry's `versionTime` against the [[ref: heartbeat deadline]] of the previous
-entry. If the heartbeat was missed, the [[ref: Log Verifier]] **MUST** stop
-processing the log at the previous entry, and the log is deactivated, as defined
-in [Heartbeat](#heartbeat).
-
 For each entry:
 
 1. Update the currently active [[ref: parameters]] with those from the entry
@@ -619,7 +612,18 @@ For each entry:
    Proofs](#post-quantum-proofs).
 9. If a previous entry set `deactivated` to `true`, the entry **MUST** be
    treated as failing verification, as defined in [Deactivate](#deactivate).
-10. Once the entry is verified, collect the following information about the
+10. If a `heartbeat` [[ref: parameter]] is active for the previous entry, the
+    [[ref: Log Verifier]] **MUST** also check the entry's `versionTime`
+    against the [[ref: heartbeat deadline]] of the previous entry, as defined
+    in [Heartbeat](#heartbeat). The heartbeat was missed only if the late entry
+    passes every other check, including the checks on its proofs and
+    [[ref: witness]] proofs and that its `versionTime` is not in the future.
+    The [[ref: Log Verifier]] **MUST** then stop processing the log at the
+    previous entry: the entry and all later entries are ignored, and the log
+    is deactivated as defined in [Heartbeat](#heartbeat). A late entry that
+    fails any other check is handled as any other invalid entry, and does not
+    cause a missed heartbeat.
+11. Once the entry is verified, collect the following information about the
     version:
     1. The [[ref: state]] object, from the entry or carried forward.
     2. The `versionId` and `versionTime` of the entry.
@@ -746,7 +750,10 @@ has, in effect, already been verified. Instead, it **MUST**:
      from the information collected at the reference copy's last entry,
      including its [[ref: state]] object for any additional entry that has no
      `state`. If they pass verification, the copy becomes the reference copy. If
-     they fail, discard the copy.
+     they fail, discard the copy. A late entry that is otherwise valid passes:
+     the heartbeat was missed, and the log is deactivated as defined in
+     [Heartbeat](#heartbeat). A late entry that fails any other check fails
+     verification.
    - **If they are not identical:** verify the copy in full. If it fails
      verification, discard it. If it passes, compare the `versionId` of each of
      its common entries with that of the reference copy. If they are all equal,
@@ -886,6 +893,12 @@ About the log:
   version was selected; otherwise `false`.
 - `ttl` — The active `ttl` [[ref: parameter]], in seconds.
 - `heartbeat` — The `heartbeat` [[ref: parameter]], if one is set.
+- `heartbeatDeadline` — The [[ref: heartbeat deadline]] of the last valid
+  [[ref: log entry]], as an [[spec:ISO8601]] timestamp, if the log has a
+  heartbeat. If the heartbeat was missed, it is the time the log was
+  deactivated. A client that caches the result can use it as the time after
+  which the result is no longer current, without computing the deadline
+  itself.
 - `witness` — The active `witness` [[ref: parameter]] object, if
   [[ref: witnesses]] are active.
 - `watchers` — The active list of [[ref: watcher]] URLs.
@@ -1337,10 +1350,13 @@ values.
     allowed.
   - **MAY** be set in any [[ref: log entry]]. It takes effect from the
     `versionTime` of the entry that sets it.
-  - Once set, it cannot be changed or removed. If not set in later
+  - Once set, it cannot be removed or made longer. If not set in later
     [[ref: log entries]], its value is retained. A later [[ref: log entry]]
-    **MAY** include the same value, and a [[ref: log entry]] that includes a
-    different value **MUST** fail verification.
+    **MAY** set a value whose deadline, computed from that entry's
+    `versionTime`, is no later than the deadline computed from the same
+    `versionTime` with the active value. A [[ref: log entry]] that sets a value
+    with a later deadline **MUST** fail verification. The new value applies
+    from the entry that sets it.
 
 ### Heartbeat
 
@@ -1350,8 +1366,8 @@ measured by the entries' `versionTime` values. If no such entry is published in
 time, the log is deactivated. A heartbeat limits how long a log stays usable after
 its [[ref: Log Controller]] stops maintaining it, for example after losing its
 keys. It also limits how long an old copy of the log can be passed off as the
-current one. Using a heartbeat is optional. Once set, it cannot be changed or
-turned off.
+current one. Using a heartbeat is optional. Once set, it cannot be turned off
+or made longer, but it can be made shorter.
 
 A [[ref: Log Controller]] that sets a `heartbeat` **MUST** publish a valid new
 [[ref: log entry]] with a `versionTime` before each heartbeat deadline. An entry
@@ -1370,8 +1386,8 @@ and a `heartbeat` of `P1M` is `2027-02-28T09:00:00Z`.
 
 **Missed heartbeat.** A heartbeat is missed when either:
 
-1. the `versionTime` of a [[ref: log entry]] is at or after the heartbeat deadline
-   of the previous entry, or
+1. the `versionTime` of an otherwise valid [[ref: log entry]] is at or after the
+   heartbeat deadline of the previous entry, or
 2. the [[ref: Log Verifier]]'s current time is later than the heartbeat deadline
    of the last valid [[ref: log entry]] of the copy it reads from (the reference
    copy, if copies were compared) plus the tolerance.
@@ -1379,8 +1395,9 @@ and a `heartbeat` of `P1M` is `2027-02-28T09:00:00Z`.
 In the first case, both times come from the [[ref: Log Controller]], so no
 allowance is made for clock differences. In the second case, a time from the
 [[ref: Log Controller]] is compared with the [[ref: Log Verifier]]'s own clock, so
-a tolerance allows for small differences between the two clocks. It is the
-tolerance used to check that a `versionTime` is not in the future, as defined in
+a tolerance allows for small differences between the two clocks. An entry that
+fails any other check is an invalid entry, not a missed heartbeat, as defined in
+[Processing the Log](#processing-the-log). The tolerance is the one used to check that a `versionTime` is not in the future, as defined in
 [Processing the Log](#processing-the-log): it is implementation-defined and
 **SHOULD** be no more than 5 minutes.
 
@@ -1391,8 +1408,10 @@ heartbeat as follows:
 
 - Processing of the log **MUST** stop after the last on-time entry. Later
   [[ref: log entries]] are not processed, and their [[ref: state]] objects **MUST
-  NOT** be returned. They do not fail verification, and no `invalid-entries`
-  warning is given for them.
+  NOT** be returned. If the late entry is otherwise valid, it and the entries
+  after it do not fail verification, and no `invalid-entries` warning is given
+  for them. An unsigned or future-dated late entry fails verification and gives
+  the warning, as for any invalid entry.
 - A request that names no target version, or names a `versionTime` at or after the
   deadline, **MUST** return the result defined by the [[ref: extension]] for a
   deactivated log, with the last on-time entry in place of the deactivating entry
@@ -1405,9 +1424,15 @@ heartbeat as follows:
   [[ref: state]] object, with `deactivated` set to `true`, as for any deactivated
   log.
 
-The deactivation is permanent. Because it is determined from the `versionTime`
-values in the log, publishing more [[ref: log entries]] after a missed heartbeat
-cannot reactivate the log.
+A miss found from a late entry (the first case) is permanent. It is determined
+from the signed `versionTime` values in the log, so publishing more
+[[ref: log entries]] cannot reactivate the log.
+
+A miss found from the [[ref: Log Verifier]]'s clock (the second case) depends on
+the copy of the log the [[ref: Log Verifier]] reads from, and on when it does so.
+A [[ref: Log Verifier]] **MUST** evaluate such a miss again each time it reads
+the log, and **MUST NOT** record it as permanent, as described in Out-of-date
+copies below.
 
 **Out-of-date copies.** A [[ref: Log Verifier]] checks the heartbeat against the
 copy of the log it reads from. If that copy is out of date, and the current time
@@ -1420,7 +1445,9 @@ on time, it becomes the reference copy and the log is not deactivated.
 
 **Caching.** A [[ref: Log Verifier]] **MUST NOT** serve a cached read result for
 a log with a `heartbeat` after the heartbeat deadline of the last
-[[ref: log entry]] in that result, plus the tolerance, whatever the `ttl`. After
+[[ref: log entry]] in that result, whatever the `ttl`. The tolerance does not
+apply: expiring a cached result early only costs processing the log again, and
+that read applies the tolerance. After
 that time, the [[ref: Log Verifier]] **MUST** process a copy of the log again.
 
 **Interaction with other parameters.**

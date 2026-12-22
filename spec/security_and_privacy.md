@@ -127,8 +127,13 @@ Residual risks include:
   - The heartbeat is checked against the `versionTime` that the [[ref: Log Controller]] puts in each entry, not against when
     the entry was published. A holder of authorized keys can sign entries in advance with later `versionTime` values and
     publish them later, so that the log appears to be maintained.
+  - In the same way, a [[ref: Log Controller]] that has missed a deadline can publish an entry with an earlier
+    `versionTime`, before the deadline and after the previous entry's. A [[ref: Log Verifier]] that found the miss from its
+    own clock then sees the log as active again, which is why such a miss is not permanent. A heartbeat shows that the
+    holder of an authorized key signed entries with the given times, not when they were published.
   - A heartbeat that is too short for the [[ref: Log Controller]]'s publishing process, including collecting
-    [[ref: witness]] proofs, can deactivate a log by accident. The deactivation is permanent.
+    [[ref: witness]] proofs, can deactivate a log by accident. The deactivation is permanent once a late entry is published. The
+    `heartbeat` can be made shorter later, but not longer, so a period with room to spare is safer.
   - Parties that hold only an old copy of the log will see it as deactivated once the [[ref: heartbeat deadline]] of that copy
     passes, until they get a newer copy.
 - Weaknesses in underlying cryptographic algorithms after deployment.

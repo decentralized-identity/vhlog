@@ -425,7 +425,7 @@ version as the `didDocument`.
 
 The items of the VH Log [Read Result](../../next/#read-result) that describe the
 log — `versionId`, `versionTime`, `created`, `updated`, `scid`, `deactivated`,
-`ttl`, `heartbeat`, `witness` and `watchers` — describe the DID, and **SHOULD** be
+`ttl`, `heartbeat`, `heartbeatDeadline`, `witness` and `watchers` — describe the DID, and **SHOULD** be
 returned in the DID Document Metadata:
 
 ```json

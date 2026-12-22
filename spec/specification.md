@@ -289,6 +289,10 @@ another because of its size:
 period that suits how long the log is expected to be used. The
 [[ref: witness proofs file]] stays small if older proofs are removed, as
 described in [The Witness Proofs File](#the-witness-proofs-file).
+An ML-DSA witness proof is about 5 to 7 KB, so 1 MiB holds roughly 145 to 200 of
+them. The last proof of each former [[ref: witness]] has to be kept, because it
+covers the entries from when that witness was active, so a log that replaces its
+witnesses often can approach the limit even when older proofs are removed.
 :::
 
 ::: example
@@ -2223,7 +2227,7 @@ are; this section defines how the files are served and fetched.
    resources.
 5. The log file and the [[ref: witness proofs file]] **SHOULD** be served with HTTP compression
    ([[spec:rfc9110]] `Content-Encoding`, such as `gzip`) to clients that accept it. Compression
-   roughly halves the size of a log with post-quantum proofs.
+   reduces the size of a log with post-quantum proofs by roughly a quarter to a half.
 
 #### Retrieving over HTTPS
 

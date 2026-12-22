@@ -231,7 +231,13 @@ Each entry is a JSON object consisting of the following properties.
      the result has to leave out `state`.
 5. The JSON array `proof` contains one or more [[ref: Data Integrity]] proofs
    created for the entry, each signed by a key authorized to sign the entry,
-   as defined in [Authorized Keys](#authorized-keys).
+   as defined in [Authorized Keys](#authorized-keys). The value of `proof`
+   **MUST** be an array, even when the entry has only one proof.
+   [Data Integrity](https://www.w3.org/TR/vc-data-integrity/#proofs) permits
+   either a single proof object or a set of proofs; requiring the array form
+   means every entry is processed the same way. A proof created by a
+   [[ref: Data Integrity]] library that returns a single object is placed in
+   an array of one.
 
 ::: issue Minimum time between entries
 
@@ -1270,8 +1276,8 @@ values.
     defined in [Next Key Hash Generation and
     Verification](#next-key-hash-generation-and-verification).
   - **MAY** include extra values that are never used to sign an entry, such as
-    hashes of keys or just of random strings. Each has to be a hash in a permitted
-    algorithm.
+    hashes of other keys, or of random values. Each has to be a hash in a
+    permitted algorithm.
   - **MAY** be an empty array (`[]`) to stop further updates without deactivating
     the log, as no key is then authorized to sign a later entry. Any
     [[ref: log entry]] after one whose `nextKeyHashes` is `[]` **MUST** fail
@@ -1943,6 +1949,13 @@ identified in the `id`'s [[ref: multihash]]. The signing key is the [[ref: multi
 the proof's `verificationMethod`. As the `id` is a hash, the type of a witness's key is
 checked when its proofs are verified: a proof signed by a key of a type that is not
 permitted is not counted.
+
+A [[ref: Log Verifier]] cannot tell whether a well-formed `id` is the hash of the key the
+witness actually signs with. If it is not, the witness's proofs are never counted, and if
+the list then cannot reach its `threshold`, no further entry can be published. Before
+listing a witness, a [[ref: Log Controller]] **SHOULD** confirm that its `id` is the hash
+of the witness's signing key, for example by obtaining a proof from the witness and
+checking that the proof's key hashes to the `id`.
 
 ##### Witness Threshold Algorithm
 

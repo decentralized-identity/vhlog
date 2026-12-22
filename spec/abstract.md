@@ -23,8 +23,8 @@ VH Log provides the following features:
   specification version parameter in the log sets which algorithms are permitted. An
   existing log adopts a new version of the specification by adding an entry.
 - Support for post-quantum signatures from the first version of the specification, alone
-  or alongside Ed25519 signatures. A large post-quantum key is published in full only
-  once, and referred to by its hash after that, which limits the size of the log.
+  or alongside Ed25519 signatures. The parameters identify keys only by their hashes,
+  so a large post-quantum key is published in full only in the proofs it signs.
 - An optional [[ref: witness]] mechanism, in which a threshold of external parties
   approve each entry before it is published.
 - An optional [[ref: watcher]] mechanism, in which parties archive and re-serve copies of

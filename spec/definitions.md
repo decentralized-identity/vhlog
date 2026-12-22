@@ -106,12 +106,6 @@ exposing that public key. It prevents an attacker that gains knowledge of the cu
 a new key known only to the attacker. In VH Log, the `nextKeyHashes` [[ref: parameter]] commits to the hashes of the
 keys that can sign later entries.
 
-[[def: revealed key, revealed keys]]
-
-~ A key identified by the `verificationMethod` of a proof on an earlier [[ref: log entry]]. A later proof signed by a
-revealed key can identify it by its hash, in a `verificationHash`, instead of repeating the key. See [Proof Verification
-Methods](#proof-verification-methods).
-
 [[def: self-certifying identifier, self-certifying identifiers, SCID, SCIDs]]
 
 ~ An identifier derived from the initial content of a [[ref: log]] such that an attacker could not create a different log

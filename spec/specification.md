@@ -220,7 +220,9 @@ Each entry is a JSON object consisting of the following properties.
    of the log. Its type and schema are defined by the [[ref: extension]].
    `state` is required in the first [[ref: log entry]] and optional in later
    entries. When a later entry does not include `state`, the currently active
-   [[ref: state]] object remains in effect for that version. To leave the
+   [[ref: state]] object remains in effect for that version. The *currently
+   active [[ref: state]] object* is the `state` of the most recent entry that
+   includes one. To leave the
    [[ref: state]] object unchanged, the property **MUST** be absent or
    repeat the active [[ref: state]] object. An empty object (`{}`) does not
    mean "unchanged": it is a new, empty [[ref: state]] object, if the
@@ -625,7 +627,8 @@ For each entry:
     cause a missed heartbeat.
 11. Once the entry is verified, collect the following information about the
     version:
-    1. The [[ref: state]] object, from the entry or carried forward.
+    1. The [[ref: state]] object, from the entry or, if the entry has no
+       `state`, the currently active [[ref: state]] object.
     2. The `versionId` and `versionTime` of the entry.
     3. The active `nextKeyHashes` after the entry.
     4. The [[ref: used keys]]: the keys that signed the proofs of every entry
